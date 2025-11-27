@@ -1,0 +1,15 @@
+-- create DBs and users for each project
+
+CREATE DATABASE IF NOT EXISTS `appA_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'userA'@'%' IDENTIFIED BY 'passA';
+GRANT ALL PRIVILEGES ON `appA_db`.* TO 'userA'@'%';
+
+CREATE DATABASE IF NOT EXISTS `appB_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'userB'@'%' IDENTIFIED BY 'passB';
+GRANT ALL PRIVILEGES ON `appB_db`.* TO 'userB'@'%';
+
+CREATE DATABASE IF NOT EXISTS `appC_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'userC'@'%' IDENTIFIED BY 'passC';
+GRANT ALL PRIVILEGES ON `appC_db`.* TO 'userC'@'%';
+
+FLUSH PRIVILEGES;

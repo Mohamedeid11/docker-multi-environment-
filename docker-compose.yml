@@ -1,0 +1,160 @@
+version: "3.9"
+
+services:
+
+  # ---- PHP 7.4 container for Project A ----
+  php74:
+    build:
+      context: ./services/php74
+    container_name: ${COMPOSE_PROJECT_NAME}_php74
+    volumes:
+      - ./www/projectA-php74/www:/var/www/html:cached
+    environment:
+      DB_HOST: mysql
+      DB_DATABASE: ${APP_A_DB}
+      DB_USERNAME: ${APP_A_USER}
+      DB_PASSWORD: ${APP_A_PASS}
+    depends_on:
+      - mysql
+    ports:
+      - "${PROJECT_A_PORT}:80"
+    networks:
+      - multi_net
+
+  # ---- PHP 8.1 container for Project B ----
+  php81:
+    build:
+      context: ./services/php81
+    container_name: ${COMPOSE_PROJECT_NAME}_php81
+    volumes:
+      - ./www/projectB-php81/www:/var/www/html:cached
+    environment:
+      DB_HOST: mysql
+      DB_DATABASE: ${APP_B_DB}
+      DB_USERNAME: ${APP_B_USER}
+      DB_PASSWORD: ${APP_B_PASS}
+    depends_on:
+      - mysql
+    ports:
+      - "${PROJECT_B_PORT}:80"
+    networks:
+      - multi_net
+
+  # ---- PHP 8.3 container for Project C ----
+  php83:
+    build:
+      context: ./services/php83
+    container_name: ${COMPOSE_PROJECT_NAME}_php83
+    volumes:
+      - ./www/projectC-php83/www:/var/www/html:cached
+    environment:
+      DB_HOST: mysql
+      DB_DATABASE: ${APP_C_DB}
+      DB_USERNAME: ${APP_C_USER}
+      DB_PASSWORD: ${APP_C_PASS}
+    depends_on:
+      - mysql
+    ports:
+      - "${PROJECT_C_PORT}:80"
+    networks:
+      - multi_net
+
+  # ---- Node builders (optional services - use for npm/yarn tasks) ----
+  node14:
+    build:
+      context: ./services/node14
+    container_name: ${COMPOSE_PROJECT_NAME}_node14
+    working_dir: /app
+    volumes:
+      - ./www/projectA-php74:/app
+    networks:
+      - multi_net
+    tty: true
+
+  node18:
+    build:
+      context: ./services/node18
+    container_name: ${COMPOSE_PROJECT_NAME}_node18
+    working_dir: /app
+    volumes:
+      - ./www/projectB-php81:/app
+    networks:
+      - multi_net
+    tty: true
+
+  node20:
+    build:
+      context: ./services/node20
+    container_name: ${COMPOSE_PROJECT_NAME}_node20
+    working_dir: /app
+    volumes:
+      - ./www/projectC-php83:/app
+    networks:
+      - multi_net
+    tty: true
+
+  # ---- MySQL (single instance but initialised with multiple DBs & users) ----
+  mysql:
+    image: mysql:8.0
+    container_name: ${COMPOSE_PROJECT_NAME}_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./services/mysql/initdb:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "3306:3306"
+    networks:
+      - multi_net
+
+  # ---- Redis (optional) ----
+  redis:
+    image: redis:7
+    container_name: ${COMPOSE_PROJECT_NAME}_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - multi_net
+
+  # ---- Mongo (optional) ----
+  mongo:
+    image: mongo:6
+    container_name: ${COMPOSE_PROJECT_NAME}_mongo
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+    networks:
+      - multi_net
+
+  # ---- Python 3.13 service (example) ----
+  python313:
+    build:
+      context: ./services/python313
+    container_name: ${COMPOSE_PROJECT_NAME}_python313
+    volumes:
+      - ./www/python-project:/app
+    working_dir: /app
+    command: python main.py
+    networks:
+      - multi_net
+
+  # ---- Python 2 legacy (if needed) ----
+  python2:
+    build:
+      context: ./services/python2
+    container_name: ${COMPOSE_PROJECT_NAME}_python2
+    volumes:
+      - ./www/python-project:/app
+    working_dir: /app
+    command: python main.py
+    networks:
+      - multi_net
+
+networks:
+  multi_net:
+
+volumes:
+  mysql_data:
+  mongo_data:
